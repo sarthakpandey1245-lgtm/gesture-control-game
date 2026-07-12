@@ -1,199 +1,128 @@
-# Hill Climb Racing – Gesture Controller 🤚🎮
+# 🚗 Gesture-Controlled Driving System
 
-Control **Hill Climb Racing** (PC or Android emulator) using only your webcam and hand gestures — no controller, no keyboard needed.
+A real-time **AI-powered gesture-controlled driving system** built using **Python**, **OpenCV**, **MediaPipe**, and **PyDirectInput**. The application uses a webcam to detect hand gestures and converts them into keyboard inputs, allowing users to control a driving game with natural hand movements.
 
-> **MediaPipe Tasks API** — this project uses `mediapipe.tasks.python.vision.HandLandmarker`
-> (the modern Tasks API). The legacy `mp.solutions.hands` API was removed in recent
-> mediapipe releases and is no longer used here.
+## ✨ Features
 
----
-
-## How it works
-
-| Gesture | Key sent | In-game action |
-|---|---|---|
-| ✋ Open palm (all fingers extended) | `→` Right arrow | Accelerate / gas |
-| ✊ Closed fist (all fingers curled) | `←` Left arrow | Brake / reverse |
-| _(no hand / ambiguous)_ | _(both released)_ | Coast |
-
-**MediaPipe Hands** detects 21 landmarks on your hand each frame.  The classifier compares each fingertip's vertical position to its lower knuckle: if the tip is _above_ the knuckle the finger is extended; if _below_, it is curled.  Four consecutive matching frames are required before a gesture is committed, avoiding flicker.
-
-**pydirectinput** sends DirectInput scan-code events rather than virtual key events, which is why games and Android emulators register them reliably.
+- 🖐️ Real-time hand tracking using MediaPipe
+- 🚀 Open Palm → Accelerate
+- ✊ Closed Fist → Brake / Reverse
+- ⬅️ Move Hand Left → Turn Left
+- ➡️ Move Hand Right → Turn Right
+- 🎮 Direct keyboard control using PyDirectInput
+- 📷 Live webcam processing
+- 🧠 Gesture smoothing for stable controls
+- 📊 Real-time FPS and gesture visualization
+- ⚡ Low-latency response for smooth gameplay
 
 ---
 
-## Requirements
+## 🛠️ Technologies Used
 
-- Python 3.9 – 3.12
-- A working webcam
-- Windows (pydirectinput is Windows-only)
+- Python 3
+- OpenCV
+- MediaPipe Tasks API
+- PyDirectInput
+- PyGetWindow
 
 ---
 
-## Setup
+## 📂 Project Structure
 
-### 1 – Clone / download the project
-
-```bash
-# If you have git:
-git clone <your-repo-url> hill-climb-gesture
-cd hill-climb-gesture
-
-# Or just place the four .py files + requirements.txt in the same folder.
+```
+Gesture-Controlled-Driving/
+│
+├── main.py
+├── hand_tracker.py
+├── gesture_classifier.py
+├── input_controller.py
+├── find_camera.py
+├── test_input.py
+├── hand_landmarker.task
+├── requirements.txt
+└── README.md
 ```
 
-### 2 – Create a virtual environment (recommended)
+---
+
+## ⚙️ How It Works
+
+1. Captures live video from the webcam.
+2. Detects hand landmarks using MediaPipe.
+3. Classifies the detected hand gesture.
+4. Applies gesture smoothing to improve stability.
+5. Converts gestures into keyboard events.
+6. Sends inputs directly to the driving game using PyDirectInput.
+
+---
+
+## 🎮 Gesture Controls
+
+| Hand Gesture | Action |
+|--------------|--------|
+| 🖐️ Open Palm | Accelerate |
+| ✊ Closed Fist | Brake / Reverse |
+| ⬅️ Hand Left | Turn Left |
+| ➡️ Hand Right | Turn Right |
+| ✋ No Hand | Release All Keys |
+
+---
+
+## 🚀 Installation
+
+Clone the repository:
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate
+git clone https://github.com/your-username/Gesture-Controlled-Driving.git
 ```
 
-### 3 – Install dependencies
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4 – Download the hand landmark model
-
-MediaPipe Tasks requires a `.task` model file at runtime. Download it once into the
-project folder:
-
-```powershell
-# PowerShell (Windows)
-Invoke-WebRequest -Uri "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task" -OutFile "hand_landmarker.task"
-```
-
-```bash
-# bash / Git Bash / WSL
-curl -L -o hand_landmarker.task \
-  "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
-```
-
-The file (~9 MB) must live in the same folder as `hand_tracker.py`.
-
----
-
-## Running the controller
-
-### Quick smoke-test (optional but recommended)
-
-Verify hand detection works before launching the game:
-
-```bash
-python hand_tracker.py
-```
-
-This opens a test window and prints landmark counts to the terminal. Press `q` to close.
-
-### Start the full controller
+Run the project:
 
 ```bash
 python main.py
 ```
 
-A debug window opens showing:
-- Your live webcam feed with the hand skeleton drawn
-- The current gesture label (green = GAS, orange-red = BRAKE, grey = NEUTRAL)
-- The current FPS in the top-right corner
-
-Press **`q`** in the debug window to quit cleanly (all held keys are released automatically).
-
 ---
 
-## Pointing it at Hill Climb Racing
+## 📸 Demo
 
-### Option A – Native PC version (Steam / Microsoft Store)
+Add screenshots, gameplay images, or a demo GIF here.
 
-1. Launch Hill Climb Racing.
-2. In the game's **Settings → Controls**, make sure the accelerator is bound to the **Right arrow** key and the brake to the **Left arrow** key.  
-   _(These are the default bindings for most PC versions.)_
-3. Start `python main.py` — the debug window will open.
-4. **Click on the game window** to give it focus, then wave your hand at the webcam.
-
-> The game window and the debug window can coexist side-by-side; just make sure the **game is the foreground window** when you make a gesture.
-
-### Option B – Android emulator (BlueStacks / LDPlayer / NoxPlayer)
-
-1. Install **Hill Climb Racing** inside the emulator.
-2. Open the emulator's **Key Mapping** / **Game Controls** editor.
-3. Map the gas button (on-screen accelerator) to **→ Right arrow**.
-4. Map the brake button to **← Left arrow**.
-5. Save and close the key mapping editor.
-6. Start `python main.py` and click the emulator window to focus it.
-
-> BlueStacks 5 uses DirectInput events by default, so pydirectinput events work without any extra configuration.
-
----
-
-## Tuning guide
-
-| What you want to change | Where to change it |
-|---|---|
-| Gesture must persist longer before activating | `SMOOTHER_THRESHOLD` in `main.py` (raise above 4) |
-| Gesture activates faster | Lower `SMOOTHER_THRESHOLD` (minimum 1) |
-| Relax the finger-curl threshold | `CURL_TOLERANCE` in `gesture_classifier.py` (try 0.02) |
-| Use a different camera | `CAMERA_INDEX` in `main.py` |
-| Change which keys are sent | `GESTURE_KEY_MAP` in `input_controller.py` |
-| Detect more hands at once | `max_num_hands` in `HandTracker.__init__` |
-
----
-
-## Extending with new gestures
-
-1. Add a new condition in `gesture_classifier.py → classify()` and return a new gesture string (e.g. `"restart"`).
-2. Add the new gesture → key mapping to `GESTURE_KEY_MAP` in `input_controller.py`.
-3. Optionally update `gesture_colour()` and `draw_overlay()` in `main.py` for the new label.
-
-Example – detect a "peace / V sign" for restarting:
-
-```python
-# In gesture_classifier.py, inside classify():
-# Index finger extended, middle finger extended, ring + pinky curled → "restart"
-index_up  = lm[8].y  < lm[6].y
-middle_up = lm[12].y < lm[10].y
-ring_down = lm[16].y > lm[14].y
-pinky_down= lm[20].y > lm[18].y
-
-if index_up and middle_up and ring_down and pinky_down:
-    return "restart"
 ```
-
-```python
-# In input_controller.py:
-GESTURE_KEY_MAP = {
-    "gas":     "right",
-    "brake":   "left",
-    "restart": "r",      # whatever the game's restart key is
-}
+assets/demo.gif
 ```
 
 ---
 
-## Project structure
+## 💡 Future Improvements
 
-```
-hill-climb-gesture/
-├── main.py                # Main loop – ties everything together
-├── hand_tracker.py        # Webcam capture + MediaPipe landmark detection
-├── gesture_classifier.py  # Landmark → gesture logic + smoother
-├── input_controller.py    # Gesture → DirectInput key events
-├── requirements.txt       # Python dependencies
-└── README.md              # This file
-```
+- Steering based on palm rotation
+- Support for multiple driving games
+- Configurable gesture sensitivity
+- Custom gesture training
+- YOLO-based hand detection
+- Performance optimization
 
 ---
 
-## Troubleshooting
+## 📜 License
 
-| Symptom | Fix |
-|---|---|
-| `AttributeError: module 'mediapipe' has no attribute 'solutions'` | The legacy API was removed. Make sure you're running the current code which uses the Tasks API (`HandLandmarker`). |
-| `FileNotFoundError: hand_landmarker.task` | Run the model download command in step 4 of Setup. |
-| `RuntimeError: Could not open webcam` | Try `CAMERA_INDEX = 1` or `2` in `main.py` |
-| Game doesn't register key presses | Make sure the game window has focus; try running the script **as Administrator** |
-| Gesture flickers between gas/neutral | Raise `SMOOTHER_THRESHOLD` (e.g. to 6 or 8) |
-| Hand not detected | Improve lighting; keep hand 30–60 cm from camera |
-| High CPU usage | Lower webcam resolution in `hand_tracker.py` with `cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)` |
-#
+This project is licensed for educational and learning purposes.
+
+---
+
+## 👨‍💻 Author
+
+**Sarthak Pandey**
+
+B.Tech Computer Science Engineering
+
+Interested in Artificial Intelligence, Computer Vision, Python Development, and Human-Computer Interaction.
+
+⭐ If you found this project useful, consider starring the repository!
